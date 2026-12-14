@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Build offline site with original-ratio flags
+      - name: Build offline site with flags and outlines
         run: python3 build.py
       - uses: actions/upload-pages-artifact@v3
         with:
