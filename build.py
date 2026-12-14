@@ -7,7 +7,7 @@ from map_tools import extract_maps
 ROOT = Path(__file__).resolve().parent
 FLAG_URL = 'https://flagcdn.com/svg.zip'
 MAP_URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_map_units.geojson'
-FILES = ('index.html','styles.css','app.js','pwa.js','countries.js','flags.js','outlines.js','sw.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','README.md','CREDITS.md','Apache-2.0.txt','CountryInfo-LICENSE.txt','.nojekyll')
+FILES = ('index.html','styles.css','app.js','pwa.js','countries.js','flags.js','outlines.js','sw.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','README.md','CREDITS.md','Apache-2.0.txt','CountryInfo-LICENSE.txt')
 def read_js(name, variable):
     return json.JSONDecoder().raw_decode((ROOT/name).read_text(encoding='utf-8').split('const '+variable+' = ',1)[1])[0]
 def write_js(path, variable, data):
@@ -49,6 +49,8 @@ def build(output, archive=None, maps=None, skip_maps=False):
     output.mkdir(parents=True,exist_ok=True)
     for name in FILES:
         if name not in ('flags.js','outlines.js'): shutil.copy2(ROOT/name,output/name)
+    # GitHub uploads may omit hidden files; create the marker in the release.
+    (output/'.nojekyll').touch()
     write_js(output/'flags.js','FLAG_IMAGES',flags); write_js(output/'outlines.js','COUNTRY_OUTLINES',outlines)
     print(f'OK: {len(flags)} embedded flags, {len(outlines)} outlines; site: {output}')
 if __name__=='__main__':
