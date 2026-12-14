@@ -1,5 +1,5 @@
 // Bump VERSION on each release that changes the HTML, icons or manifest.
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const PREFIX = 'flagoteka:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const URLS = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'README.md', 'CREDITS.md', 'Apache-2.0.txt'].map(path => new URL(path, self.registration.scope).href);
@@ -27,8 +27,15 @@ self.addEventListener('fetch', event => {
   if (!url.href.startsWith(self.registration.scope)) return;
   const root = new URL(self.registration.scope);
   if (req.mode === 'navigate' && (url.pathname === root.pathname || url.pathname === new URL(HOME).pathname)) {
-    // Serve the coherent installed release until the updated worker takes over.
-    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(HOME)) || fetch(req)));
+    // Prefer the current online release and fall back to the installed copy offline.
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(req, {cache: 'no-cache'});
+        if (response.ok) { await cache.put(HOME, response.clone()); return response; }
+        return (await cache.match(HOME)) || response;
+      } catch (_) { return (await cache.match(HOME)) || Response.error(); }
+    })());
   } else if (URLS.includes(url.href)) {
     event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(req)) || fetch(req)));
   }

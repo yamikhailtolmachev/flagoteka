@@ -20,7 +20,7 @@ FILES = ('index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png',
 URL = 'https://flagcdn.com/svg.zip'
 
 def download(url):
-    request = urllib.request.Request(url, headers={'User-Agent': 'Flagoteka educational build/1.2.0'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'Flagoteka educational build/1.3.0'})
     with urllib.request.urlopen(request, timeout=60) as response:
         data = response.read(25 * 1024 * 1024 + 1)
     if len(data) > 25 * 1024 * 1024:
@@ -57,7 +57,9 @@ def build(output, archive=None):
         raise ValueError('Choose a separate output directory')
     output.mkdir(parents=True, exist_ok=True)
     for name in FILES:
-        if name != 'index.html':
+        if name == '.nojekyll':
+            (output / name).touch()
+        elif name != 'index.html':
             shutil.copy2(ROOT / name, output / name)
     (output / 'index.html').write_text(html, encoding='utf-8')
     print(f'OK: 250 embedded flags (55 SVGs imported), site: {output}')
