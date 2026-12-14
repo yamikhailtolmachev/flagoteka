@@ -1,0 +1,31 @@
+// Bump VERSION on each release that changes the HTML, icons or manifest.
+const VERSION = '1.0.0';
+const PREFIX = 'flagoteka:' + self.registration.scope + ':';
+const CACHE = PREFIX + VERSION;
+const URLS = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'README.md', 'CREDITS.md', 'Apache-2.0.txt'].map(path => new URL(path, self.registration.scope).href);
+const HOME = URLS[0];
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(URLS.map(url => new Request(url, {cache: 'reload'})))));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
+});
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (!url.href.startsWith(self.registration.scope)) return;
+  const root = new URL(self.registration.scope);
+  if (req.mode === 'navigate' && (url.pathname === root.pathname || url.pathname === new URL(HOME).pathname)) {
+    // Serve the coherent installed release until the updated worker takes over.
+    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(HOME)) || fetch(req)));
+  } else if (URLS.includes(url.href)) {
+    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(req)) || fetch(req)));
+  }
+});
