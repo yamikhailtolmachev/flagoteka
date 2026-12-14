@@ -1,0 +1,101 @@
+const DATA = COUNTRY_DATA.map(row => ({ ...row, image: FLAG_IMAGES[row.id] }));
+const app = document.getElementById('app'), dlg = document.getElementById('detail');
+const regions = ['Европа', 'Азия', 'Африка', 'Северная Америка', 'Южная Америка', 'Океания', 'Антарктика'];
+const sorted = [...DATA].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+const byId = Object.fromEntries(DATA.map(x => [x.id, x]));
+const esc = s => String(s).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+const img = (x, alt = 'Флаг') => `<img src="${x.image}" alt="${esc(alt)}" draggable="false">`;
+const shuffle = a => { let b = [...a]; for (let i = b.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+} return b; };
+const percent = (a, b) => b ? Math.round(100 * a / b) : 0;
+let page = 'home', catalog = { scope: 'all', region: 'all', search: '' }, learning = null, quiz = null;
+function go(p) { learning = null; quiz = null; page = p; document.getElementById('backRow').hidden = p === 'home'; if (p === 'home')
+    home(); if (p === 'catalog')
+    catalogPage(); if (p === 'learn')
+    learnSetup(); if (p === 'quiz')
+    quizSetup(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function openCatalog(scope) { catalog = { scope, region: 'all', search: '' }; go('catalog'); }
+const button = (t, fn, cls = 'primary') => `<button class="${cls}" onclick="${fn}">${t}</button>`;
+const scopeOptions = (v = 'main') => [['main', '195 основных'], ['extra', '55 дополнительных'], ['all', 'Все 250']].map(([id, t]) => `<option value="${id}" ${v === id ? 'selected' : ''}>${t}</option>`).join('');
+const regionOptions = (v = 'all') => [['all', 'Все регионы'], ...regions.map(r => [r, r])].map(([id, t]) => `<option value="${id}" ${v === id ? 'selected' : ''}>${t}</option>`).join('');
+function pool(scope, region) { return sorted.filter(x => (scope === 'all' || (scope === 'main' ? x.main : !x.main)) && (region === 'all' || x.region === region)); }
+function filterFields(scope = 'main', region = 'all') { return `<div class="field"><label for="scope">Набор флагов</label><select id="scope">${scopeOptions(scope)}</select></div><div class="field"><label for="region">Регион</label><select id="region">${regionOptions(region)}</select></div>`; }
+function home() {
+    app.innerHTML = `<div class="home-menu" aria-label="Разделы Флаготеки">
+<button class="home-tile" data-page="catalog" onclick="openCatalog('all')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 27V5m0 1c7-5 12 5 20 0v15c-8 5-13-5-20 0"/></svg></span><span><h2>Флаготека</h2><p>250 флагов стран и территорий</p></span><span class="tile-arrow" aria-hidden="true">→</span></button>
+<button class="home-tile" data-page="learn" onclick="go('learn')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="8" width="18" height="18" rx="2"/><path d="M10 4h15a2 2 0 0 1 2 2v15M11 15h6m-6 5h6"/></svg></span><span><h2>Карточки</h2><p>Запоминай флаги</p></span><span class="tile-arrow" aria-hidden="true">→</span></button>
+<button class="home-tile" data-page="quiz" onclick="go('quiz')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="20" height="24" rx="3"/><path d="m11 12 2 2 5-5m-7 13 2 2 5-5m3-6h1m-1 10h1"/></svg></span><span><h2>Тест</h2><p>Проверяй знания</p></span><span class="tile-arrow" aria-hidden="true">→</span></button>
+</div>`;
+}
+function catalogPage() { app.innerHTML = `<div class="sectionhead" style="margin-top:0"><div><h2>Флаготека</h2><p>Нажми на флаг, чтобы открыть карточку страны.</p></div></div><div class="filters"><div class="field search"><label for="search">Поиск</label><input id="search" placeholder="Страна, столица, домен или код" value="${esc(catalog.search)}"></div>${filterFields(catalog.scope, catalog.region)}</div><p id="count" class="note"></p><div id="grid" class="grid"></div>`; ['scope', 'region', 'search'].forEach(k => document.getElementById(k).addEventListener(k === 'search' ? 'input' : 'change', e => { catalog[k] = e.target.value; catalogGrid(); })); catalogGrid(); }
+function catalogGrid() { let q = catalog.search.trim().toLocaleLowerCase('ru').replace(/ё/g, 'е'); let arr = pool(catalog.scope, catalog.region).filter(x => [x.name, x.en, x.id, x.capital, x.domain, x.phone].some(t => t.toLocaleLowerCase('ru').replace(/ё/g, 'е').includes(q))); document.getElementById('count').textContent = `Найдено: ${arr.length}`; document.getElementById('grid').innerHTML = arr.length ? arr.map(x => `<button class="card" onclick="detail('${x.id}')"><span class="flagbox">${img(x, 'Флаг: ' + x.name)}</span><strong>${esc(x.name)}</strong><small>${esc(x.region)}</small></button>`).join('') : '<div class="empty" style="grid-column:1/-1">Ничего не найдено. Измени фильтры.</div>'; }
+function detail(id) {
+    const x = byId[id];
+    const outline = COUNTRY_OUTLINES[id];
+    const map = outline ? `<svg viewBox="0 0 240 160" role="img" aria-label="Учебный контур: ${esc(x.name)}"><path d="${esc(outline)}" fill-rule="evenodd"/></svg>` : '<span class="unavailable">Контур пока недоступен</span>';
+    const facts = [["Материк / континент", x.continent], ["Часть света", x.worldPart], [x.main ? 'Столица' : 'Столица / административный центр', x.capital], ["Интернет-домен", x.domain], ["Телефонный код", x.phone]];
+    dlg.innerHTML = `<div class="row"><span class="muted">${esc(x.region)} · ${esc(x.id)} · ${x.main ? 'Основной набор' : 'Дополнительный набор'}</span><button class="close" aria-label="Закрыть" onclick="dlg.close()">×</button></div>
+  <h2 class="center">${esc(x.name)}</h2><p class="muted center">${esc(x.en)}</p>
+  <div class="detail-visuals"><figure><div class="detail-visual">${img(x, 'Флаг: ' + x.name)}</div><figcaption>Флаг</figcaption></figure><figure><div class="detail-visual">${map}</div><figcaption>Контур территории</figcaption></figure></div>
+  <dl class="country-facts">${facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value || 'Нет данных')}</dd></div>`).join('')}</dl>
+  ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}<p class="map-note">Материки и части света указаны по учебной географической классификации; острова выделены отдельно. Контуры схематичны, отображают границы по картографическому источнику и не выражают позицию о статусе спорных территорий.</p>`;
+    if (!dlg.open)
+        dlg.showModal();
+}
+function learnSetup() { app.innerHTML = `<div class="panel"><span class="icon">▱</span><h2>Карточки для запоминания</h2><p class="note">Сначала посмотри на флаг, затем открой ответ и переходи к следующей карточке.</p><div class="filters">${filterFields()}</div><p id="setupcount" class="note"></p>${button('Начать карточки →', 'startLearn()')}<p class="note">Карточки перемешиваются при каждом запуске. Отметки об изучении не ведутся.</p></div>`; bindSetup(); }
+function bindSetup() { let update = () => { let n = pool(document.getElementById('scope').value, document.getElementById('region').value).length; document.getElementById('setupcount').textContent = `Доступно флагов: ${n}`; }; ['scope', 'region'].forEach(id => document.getElementById(id).onchange = update); update(); }
+function chosen() { return pool(document.getElementById('scope').value, document.getElementById('region').value); }
+function startLearn() { let a = shuffle(chosen()); if (!a.length) {
+    document.getElementById('setupcount').textContent = 'Нет флагов в этом наборе. Измени фильтры.';
+    return;
+} learning = { a, i: 0, shown: false }; learnCard(); }
+function learnCard() { let l = learning; if (l.i >= l.a.length) {
+    app.innerHTML = `<div class="panel center"><div class="icon" style="margin:auto">✓</div><h2>Карточки пройдены!</h2><p class="note">Можно начать новый набор или проверить себя в викторине.</p><div class="actions">${button('Новый набор', "go('learn')", 'secondary')}${button('Викторина', "go('quiz')", 'ghost')}</div></div>`;
+    return;
+} let x = l.a[l.i]; app.innerHTML = `<div class="panel"><div class="row"><span class="muted">Карточка ${l.i + 1} из ${l.a.length}</span>${button('Закончить', "go('learn')", 'ghost')}</div><div class="bar"><i style="width:${percent(l.i, l.a.length)}%"></i></div><div class="flagbig">${img(x)}</div><div class="center" aria-live="polite">${l.shown ? `<h2>${esc(x.name)}</h2><p class="muted">${esc(x.en)} · ${esc(x.region)}</p>${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}` : '<h2>Как называется страна?</h2><p class="muted">Попробуй вспомнить название.</p>'}</div><div class="actions">${l.shown ? button(l.i + 1 === l.a.length ? 'Завершить набор →' : 'Следующая карточка →', 'nextLearn()') : button('Показать ответ', 'revealLearn()')}</div></div>`; }
+function revealLearn() { learning.shown = true; learnCard(); }
+function nextLearn() { if (!learning || !learning.shown)
+    return; learning.i++; learning.shown = false; learnCard(); }
+function quizSetup() { app.innerHTML = `<div class="panel"><span class="icon">✓</span><h2>Угадай флаг</h2><p class="note">Выбирай правильную страну из вариантов. После ответа увидишь подсказку.</p><div class="filters">${filterFields()}<div class="field"><label for="length">Длина теста</label><select id="length"><option value="10">10 вопросов</option><option value="20">20 вопросов</option><option value="50">50 вопросов</option><option value="all">Весь набор</option></select></div></div><p id="setupcount" class="note"></p>${button('Начать тест →', 'startQuiz()')}<p class="note">Результат не сохраняется после выхода из теста. На компьютере можно выбирать ответы клавишами 1–4, затем Enter.</p></div>`; bindSetup(); }
+const dupGroups = ['NO BV SJ', 'FR BL MF GP RE YT', 'AU HM', 'US UM', 'NL BQ'];
+function sameFlag(a, b) { return a.image === b.image || dupGroups.some(g => { let x = g.split(' '); return x.includes(a.id) && x.includes(b.id); }); }
+function startQuiz() { let base = chosen(); if (!base.length) {
+    document.getElementById('setupcount').textContent = 'Нет флагов в этом наборе. Измени фильтры.';
+    return;
+} let n = document.getElementById('length').value; let scope = document.getElementById('scope').value; let a = shuffle(base).slice(0, n === 'all' ? base.length : +n); quiz = { a, i: 0, score: 0, errors: [], selected: null, options: [], scope }; prepareQuestion(); }
+function prepareQuestion() { if (quiz.i >= quiz.a.length) {
+    quizFinish();
+    return;
+} let q = quiz.a[quiz.i]; let candidates = shuffle(DATA.filter(x => x.id !== q.id && !sameFlag(x, q) && x.region === q.region && (quiz.scope === 'all' || (quiz.scope === 'main' ? x.main : !x.main)))); let backup = shuffle(DATA.filter(x => x.id !== q.id && !sameFlag(x, q))); let choices = []; for (let x of [...candidates, ...backup]) {
+    if (!choices.some(y => y.id === x.id || sameFlag(x, y)))
+        choices.push(x);
+    if (choices.length === 3)
+        break;
+} quiz.options = shuffle([q, ...choices]); quiz.selected = null; quizQuestion(); }
+function quizQuestion() { let z = quiz, q = z.a[z.i], answered = z.selected !== null, correct = z.selected === q.id; app.innerHTML = `<div class="panel"><div class="row"><span class="muted">Вопрос ${z.i + 1} из ${z.a.length}</span><span class="badge">✓ ${z.score} верно</span>${button('Выход', "go('quiz')", 'ghost')}</div><div class="bar"><i style="width:${percent(z.i + (answered ? 1 : 0), z.a.length)}%"></i></div><div class="flagbig">${img(q, answered ? 'Флаг: ' + q.name : 'Угадай страну по флагу')}</div><h3 class="center questiontitle" style="margin-bottom:16px">Чей это флаг?</h3><div class="answers">${z.options.map((x, i) => `<button class="answer ${answered ? (x.id === q.id ? 'good' : x.id === z.selected ? 'bad' : '') : ''}" ${answered ? 'disabled' : ''} onclick="answer('${x.id}')"><span class="key">${i + 1}</span>${esc(x.name)}</button>`).join('')}</div><div class="feedback ${answered ? (correct ? 'goodtext' : 'badtext') : ''}" aria-live="polite">${answered ? (correct ? 'Верно!' : 'Правильный ответ: ' + esc(q.name)) : ''}</div>${answered && q.note ? `<p class="note">${esc(q.note)}</p>` : ''}${answered ? `<div class="actions">${button(z.i + 1 === z.a.length ? 'Результат →' : 'Следующий вопрос →', 'nextQuestion()')}</div>` : ''}</div>`; }
+function answer(id) { if (page !== 'quiz' || !quiz || quiz.selected !== null || quiz.i >= quiz.a.length || !quiz.options.some(x => x.id === id))
+    return; let q = quiz.a[quiz.i]; quiz.selected = id; if (id === q.id) {
+    quiz.score++;
+}
+else {
+    quiz.errors.push({ q, chosen: byId[id] });
+} quizQuestion(); }
+function nextQuestion() { if (quiz.selected === null)
+    return; quiz.i++; prepareQuestion(); }
+function quizFinish() { let z = quiz; app.innerHTML = `<div class="panel center"><div class="icon" style="margin:auto">★</div><h2>Тест завершён!</h2><div class="resultnum">${percent(z.score, z.a.length)}%</div><p>Правильных ответов: <b>${z.score} из ${z.a.length}</b></p><div class="actions">${z.errors.length ? button('Повторить ошибки', 'retryQuiz()') : ''}${button('Новый тест', "go('quiz')", 'secondary')}</div>${z.errors.length ? `<div class="reviewlist" style="text-align:left"><h3>Разбор ошибок</h3>${z.errors.map(e => `<div class="reviewitem">${img(e.q, 'Флаг: ' + e.q.name)}<div><b>${esc(e.q.name)}</b><br><small>Твой ответ: ${esc(e.chosen.name)}</small></div></div>`).join('')}</div>` : '<p class="note">Все ответы правильные. Отличный результат!</p>'}</div>`; }
+function retryQuiz() { let a = shuffle(quiz.errors.map(e => e.q)); let scope = quiz.scope; quiz = { a, i: 0, score: 0, errors: [], selected: null, options: [], scope }; prepareQuestion(); }
+document.addEventListener('keydown', e => { if (dlg.open || page !== 'quiz' || !quiz || quiz.i >= quiz.a.length || !document.querySelector('.answers') || ['INPUT', 'SELECT', 'BUTTON'].includes(document.activeElement.tagName))
+    return; if (quiz.selected === null && /^[1-4]$/.test(e.key)) {
+    let x = quiz.options[+e.key - 1];
+    if (x) {
+        e.preventDefault();
+        answer(x.id);
+    }
+}
+else if (quiz.selected !== null && e.key === 'Enter') {
+    e.preventDefault();
+    nextQuestion();
+} });
+go('home');

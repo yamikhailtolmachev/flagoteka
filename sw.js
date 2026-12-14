@@ -1,8 +1,8 @@
 // Bump VERSION on each release that changes the HTML, icons or manifest.
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const PREFIX = 'flagoteka:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
-const URLS = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'README.md', 'CREDITS.md', 'Apache-2.0.txt'].map(path => new URL(path, self.registration.scope).href);
+const URLS = ['index.html', 'styles.css', 'app.js', 'pwa.js', 'countries.js', 'flags.js', 'outlines.js', 'CountryInfo-LICENSE.txt', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'README.md', 'CREDITS.md', 'Apache-2.0.txt'].map(path => new URL(path, self.registration.scope).href);
 const HOME = URLS[0];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -37,6 +37,13 @@ self.addEventListener('fetch', event => {
       } catch (_) { return (await cache.match(HOME)) || Response.error(); }
     })());
   } else if (URLS.includes(url.href)) {
-    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(req)) || fetch(req)));
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(req, {cache: 'no-cache'});
+        if (response.ok) { await cache.put(req, response.clone()); return response; }
+        return (await cache.match(req)) || response;
+      } catch (_) { return (await cache.match(req)) || Response.error(); }
+    })());
   }
 });
