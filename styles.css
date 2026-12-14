@@ -667,12 +667,6 @@ header .wrap {
   height: 30px;
 }
 
-.tile-arrow {
-  font-size: 22px;
-  color: var(--accent);
-  margin-left: auto;
-}
-
 .back-home {
   padding: 8px 0;
   margin: 0 0 18px;
@@ -778,10 +772,6 @@ header .wrap {
 
 .home-tile p {
   font-size: 13px;
-}
-
-.home-tile .tile-arrow {
-  flex: 0 0 auto;
 }
 
 #detail {
@@ -924,3 +914,10 @@ header .wrap {
     font-size: 11px;
   }
 }
+
+/* Differentiate territorial claims from internationally recognized borders. */
+.detail-visual svg .claim-area { fill: #b6dcb9; stroke: #487b51; stroke-width: .65; stroke-dasharray: 1.2 .8; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: -5px 0 10px; font-size: 12px; color: var(--muted); }
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-legend i { display: inline-block; width: 13px; height: 13px; background: #28794b; border-radius: 3px; flex: 0 0 13px; }
+.map-legend .claim-key { background: #b6dcb9; border: 1px dashed #487b51; }

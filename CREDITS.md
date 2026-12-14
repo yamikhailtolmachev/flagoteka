@@ -14,3 +14,8 @@
 - Столицы на русском языке составлены вручную, отдельные исключения уточнены: Экваториальная Гвинея (указ от 02.01.2026) https://www.guineaecuatorialpress.com/index.php/noticias/decreto_ley_por_el_que_se_declara_la_ciudad_de_la_paz_djibloho_capital_de_la_republica_de_guinea_ecuatorial ; Индонезия (решения Конституционного суда 2026 года) https://en.mkri.id/news/details/2026-06-17/Court_Declares_Petition_to_Review_DKJ_Law_Legally_Unfounded .
 - Справочные источники: IANA https://www.iana.org/domains/root/db и ITU https://www.itu.int/ITU-T/inr/nnp/ . Указаны основные домены и телефонные префиксы; список не исчерпывающий. Данные каждой из 250 записей не прошли независимую поэлементную проверку.
 - Географическая классификация учебная: материки и части света различаются; для островов и трансконтинентальных территорий указаны пояснения. Схематичные контуры не предназначены для определения границ и не отражают позицию по политическому статусу территорий. Локальный комплект содержит 178 контуров; при сборке используется более подробная карта. Если точного контура нет, приложение сообщает об этом.
+
+## Границы России и Украины (1.4.2)
+
+- Natural Earth, общественное достояние: Admin 0 Countries (Ukraine POV) и Admin 1 States/Provinces, масштаб 1:10m. https://www.naturalearthdata.com/about/disputed-boundaries-policy/ . Резервные контуры — CountryInfo (MIT), старый схематичный набор с Крымом в границах Украины.
+- Статус на 15.12.2026: резолюции Генеральной Ассамблеи ООН 68/262, ES-11/4; заявление ООН от 23.09.2026: https://dppa.un.org/en/speeches-and-statements/remarks-by-usg-dicarlo-to-the-security-council-on-ukraine-as-delivered . Слой показывает заявленные территориальные претензии, не оперативную карту военного контроля.
