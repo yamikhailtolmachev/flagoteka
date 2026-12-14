@@ -15,7 +15,7 @@ def read_js(name, variable):
 def write_js(path, variable, data):
     path.write_text('const '+variable+' = '+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
 def download(url, max_bytes):
-    req=urllib.request.Request(url,headers={'User-Agent':'Flagoteka educational build/1.4.2'})
+    req=urllib.request.Request(url,headers={'User-Agent':'Flagoteka educational build/1.4.3'})
     with urllib.request.urlopen(req, timeout=90) as res:
         data=res.read(max_bytes+1)
     if len(data)>max_bytes: raise ValueError('File too large: '+url)
@@ -55,7 +55,10 @@ def build(output, archive=None, maps=None, skip_maps=False, borders=None, claims
                 if claims: raise
                 print('::warning::Territorial-claim layer unavailable:',err)
             outlines.update({code:layered_outline(poly,areas,code) for code,poly in base.items()})
-            print('RU/UA: internationally recognized outline; claim groups:',len(areas))
+            print('RU/UA: base outlines; claim groups:',len(areas))
+            if not all(len(outlines[code]['claims']) == 6 for code in ('RU','UA')):
+                for code in ('RU','UA'): outlines[code]['claims'] = []
+                print('::warning::Incomplete territorial-claim outlines; displaying recognized boundaries instead')
         except Exception as err:
             if borders or claims: raise
             print('::warning::RU/UA map update unavailable; using bundled recognized outlines:',err)

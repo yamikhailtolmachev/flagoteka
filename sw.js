@@ -1,5 +1,5 @@
 // Bump VERSION on each release that changes the HTML, icons or manifest.
-const VERSION = '1.4.2';
+const VERSION = '1.4.3';
 const PREFIX = 'flagoteka:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const URLS = ['index.html', 'styles.css', 'app.js', 'pwa.js', 'countries.js', 'flags.js', 'outlines.js', 'CountryInfo-LICENSE.txt', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'README.md', 'CREDITS.md', 'Apache-2.0.txt'].map(path => new URL(path, self.registration.scope).href);

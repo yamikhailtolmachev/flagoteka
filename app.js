@@ -38,14 +38,22 @@ function detail(id) {
     const layered = outline && typeof outline === 'object';
     const base = layered ? outline.base : outline;
     const claims = layered ? (outline.claims || []) : [];
-    const map = base ? `<svg viewBox="0 0 240 160" role="img" aria-label="Учебный контур: ${esc(x.name)}${special ? ', международно признанные границы' : ''}"><path d="${esc(base)}" fill-rule="evenodd"/>${claims.map(d => `<path class="claim-area" d="${esc(d)}" fill-rule="evenodd"/>`).join('')}</svg>` : '<span class="unavailable">Контур пока недоступен</span>';
-    const legend = special && base ? `<div class="map-legend"><span><i></i> Международно признанные границы</span>${claims.length ? '<span><i class="claim-key"></i> Территориальные претензии РФ</span>' : ''}</div>` : '';
-    const borderNote = special ? `<p class="map-note">Статус на 15.12.2026: Крым, Севастополь, Донецкая, Луганская, Запорожская и Херсонская области являются международно признанной территорией Украины; Россия заявляет на них права и контролирует Крым и части этих областей. ${claims.length ? 'Светлым цветом показаны территории, на которые заявлены права, целиком в административных границах, а не фактическая линия контроля.' : 'Отдельный слой территориальных претензий недоступен; показаны только международно признанные границы.'} Источник статуса: ООН.</p>` : '';
+    // The selected territorial view is Russia's declared claims, not actual control.
+    // Draw each claim separately for RU (union of filled shapes), and subtract
+    // those same shapes from UA with a luminance mask in UA's projection.
+    const claimView = special && claims.length === 6 && claims.every(Boolean);
+    const claimPaths = claimView ? claims.map(d => `<path d="${esc(d)}" fill-rule="evenodd"/>`).join('') : '';
+    const basePath = base ? `<path d="${esc(base)}" fill-rule="evenodd"/>` : '';
+    const mask = claimView && id === 'UA' ? `<defs><mask id="territory-mask-ua" x="0" y="0" width="240" height="160" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" style="mask-type:luminance"><rect x="0" y="0" width="240" height="160" fill="white" stroke="none"/><g fill="black" stroke="black" stroke-width=".6">${claimPaths}</g></mask></defs>` : '';
+    const shape = claimView && id === 'UA' ? `<g mask="url(#territory-mask-ua)">${basePath}</g>` : basePath + (claimView && id === 'RU' ? claimPaths : '');
+    const viewLabel = special ? (claimView ? ', по территориальным претензиям России' : ', международно признанные границы') : '';
+    const map = base ? `<svg viewBox="0 0 240 160" role="img" aria-label="Учебный контур: ${esc(x.name)}${viewLabel}">${mask}${shape}</svg>` : '<span class="unavailable">Контур пока недоступен</span>';
+    const borderNote = special ? `<p class="map-note">${claimView ? 'Контур показан по территориальным претензиям России, а не по международно признанным границам или фактической линии контроля.' : 'Данные для выбранного территориального представления недоступны. Показаны международно признанные границы.'} Крым, Севастополь и четыре области (Донецкая, Луганская, Запорожская, Херсонская) международно признаны частью Украины (резолюции ГА ООН 68/262 и ES-11/4).</p>` : '';
     const facts = [["Материк / континент", x.continent], ["Часть света", x.worldPart], [x.main ? 'Столица' : 'Столица / административный центр', x.capital], ["Интернет-домен", x.domain], ["Телефонный код", x.phone]];
     dlg.innerHTML = `<div class="row"><span class="muted">${esc(x.region)} · ${esc(x.id)} · ${x.main ? 'Основной набор' : 'Дополнительный набор'}</span><button class="close" aria-label="Закрыть" onclick="dlg.close()">×</button></div>
   <h2 class="center">${esc(x.name)}</h2><p class="muted center">${esc(x.en)}</p>
   <div class="detail-visuals"><figure><div class="detail-visual">${img(x, 'Флаг: ' + x.name)}</div><figcaption>Флаг</figcaption></figure><figure><div class="detail-visual">${map}</div><figcaption>Контур территории</figcaption></figure></div>
-  ${legend}${borderNote}
+  ${borderNote}
   <dl class="country-facts">${facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value || 'Нет данных')}</dd></div>`).join('')}</dl>
   ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}<p class="map-note">Материки и части света указаны по учебной географической классификации; острова выделены отдельно. Контуры схематичны, отображают границы по картографическому источнику и не выражают позицию о статусе спорных территорий.</p>`;
     if (!dlg.open)
