@@ -1,9 +1,9 @@
 # Источники изображений и данных
 
-В проекте сохранён каталог из исходной версии «Флаготеки» (250 изображений, встроенных в HTML). Изображения являются учебными иллюстрациями, а не официальными эталонами.
+В версии 1.2.0 сохранены 195 иллюстраций основных государств. Для всех 55 дополнительных флагов используется Flagpedia / FlagCDN: https://flagpedia.net/download/vector — SVG исходных пропорций, основанные на Wikimedia Commons; источник заявляет public domain. При сборке `build.py` скачивает пакет https://flagcdn.com/svg.zip и встраивает изображения в HTML. В исходном файле до сборки указаны HTTPS-ссылки. Изображения учебные, не официальные эталоны.
 
 - Worldflags — Wilhelm Haager, LaTeX Project Public License 1.3 или новее: https://ctan.org/pkg/worldflags. Использованы растровые результаты отрисовки флагов, не исходный пакет LaTeX. Текст лицензии пакета: https://www.latex-project.org/lppl/lppl-1-3c/.
-- Google Noto Emoji: https://github.com/googlefonts/noto-emoji. Большинство графических ресурсов проекта распространяется по Apache 2.0 (текст в `Apache-2.0.txt`), исходные изображения флагов в `third_party/region-flags` — public domain или не охраняются авторским правом, согласно README проекта. Шрифты в этом приложении не распространяются.
+- Google Noto Emoji (источник части изображений прежних версий): https://github.com/googlefonts/noto-emoji. Большинство графических ресурсов проекта распространяется по Apache 2.0 (текст в `Apache-2.0.txt`), исходные изображения флагов в `third_party/region-flags` — public domain или не охраняются авторским правом, согласно README проекта. Шрифты в этом приложении не распространяются.
 - Сирия и Кыргызстан — упрощённые SVG исходной версии приложения.
 - Названия и коды: ISO 3166 / Unicode CLDR: https://cldr.unicode.org/; https://www.iso.org/iso-3166-country-codes.html. Деление на регионы условное.
 
