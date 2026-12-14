@@ -13,7 +13,7 @@ def read_js(name, variable):
 def write_js(path, variable, data):
     path.write_text('const '+variable+' = '+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
 def download(url, max_bytes):
-    req=urllib.request.Request(url,headers={'User-Agent':'Flagoteka educational build/1.4.0'})
+    req=urllib.request.Request(url,headers={'User-Agent':'Flagoteka educational build/1.4.1'})
     with urllib.request.urlopen(req, timeout=90) as res:
         data=res.read(max_bytes+1)
     if len(data)>max_bytes: raise ValueError('File too large: '+url)
@@ -22,11 +22,10 @@ def download(url, max_bytes):
 def build(output, archive=None, maps=None, skip_maps=False):
     rows=read_js('countries.js','COUNTRY_DATA'); flags=read_js('flags.js','FLAG_IMAGES'); outlines=read_js('outlines.js','COUNTRY_OUTLINES'); ids={r['id'] for r in rows}
     assert len(rows)==250 and len(ids)==250 and set(flags)==ids and sum(r['main'] for r in rows)==195
-    extras=[r for r in rows if not r['main']]
     raw=Path(archive).read_bytes() if archive else download(FLAG_URL,30*1024*1024)
     with zipfile.ZipFile(io.BytesIO(raw)) as pack:
         files={Path(i.filename).name.lower():i for i in pack.infolist() if not i.is_dir()}
-        for row in extras:
+        for row in rows:
             code=row['id']; name=code.lower()+'.svg'; info=files.get(name)
             if info is None or info.file_size>5*1024*1024: raise ValueError('Missing or oversized flag '+name)
             image=pack.read(info); root=ET.fromstring(image)
