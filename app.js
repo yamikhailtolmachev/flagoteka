@@ -11,7 +11,7 @@ const shuffle = a => { let b = [...a]; for (let i = b.length - 1; i > 0; i--) {
 } return b; };
 const percent = (a, b) => b ? Math.round(100 * a / b) : 0;
 let page = 'home', catalog = { scope: 'all', region: 'all', search: '' }, learning = null, quiz = null;
-function go(p) { openedSelect?.close(); selectObservers.splice(0).forEach(o => o.disconnect()); learning = null; quiz = null; page = p; document.body.classList.toggle('home-page', p === 'home'); document.querySelector('.footer').hidden = p !== 'home'; document.getElementById('backRow').hidden = p === 'home'; if (p === 'home')
+function go(p) { openedSelect?.close(); selectObservers.splice(0).forEach(o => o.disconnect()); learning = null; quiz = null; page = p; document.body.classList.toggle('home-page', p === 'home'); document.querySelector('.footer').hidden = p !== 'home'; if (p === 'home')
     home(); if (p === 'catalog')
     catalogPage(); if (p === 'learn')
     learnSetup(); if (p === 'quiz')
@@ -41,6 +41,16 @@ function catalogPage() { app.innerHTML = `<div class="sectionhead" style="margin
     catalogGrid();
 }
 function catalogGrid() { document.getElementById('clearSearch').hidden = !catalog.search.length; updateSearchFade(); let q = catalog.search.trim().toLocaleLowerCase('ru').replace(/ё/g, 'е'); let arr = pool(catalog.scope, catalog.region).filter(x => [x.name, x.en, x.id, x.capital, x.domain, x.phone, ...x.nativeNames, ...x.languages.flatMap(l => [l.ru, l.native])].some(t => t.toLocaleLowerCase('ru').replace(/ё/g, 'е').includes(q))); document.getElementById('count').textContent = `Найдено: ${arr.length}`; document.getElementById('grid').innerHTML = arr.length ? arr.map(x => `<button class="card" onclick="detail('${x.id}')"><span class="flagbox">${img(x, 'Флаг: ' + x.name)}</span><strong>${esc(x.name)}</strong><small>${esc(x.region)}</small></button>`).join('') : '<div class="empty" style="grid-column:1/-1">Ничего не найдено. Измени фильтры.</div>'; }
+// Preserve the original currency descriptions, including multi-currency territories.
+function currencyRows(value) {
+    const items = value.split(';').map(item => item.trim()).filter(Boolean);
+    return `<ul class="currency-list">${items.map(item => {
+        const match = item.match(/\(([A-Z]{3})\)$/);
+        if (!match) return `<li>${esc(item)}</li>`;
+        const code = match[1], symbol = CURRENCY_SYMBOLS[code] || code;
+        return `<li class="currency-row"><span class="currency-symbol" aria-hidden="true"><bdi>${esc(symbol)}</bdi></span><span class="currency-name">${esc(item)}</span></li>`;
+    }).join('')}</ul>`;
+}
 function detail(id) {
     const x = byId[id];
     const facts = [["Материк / континент", x.continent], ["Часть света", x.worldPart], [x.main ? 'Столица' : 'Столица / административный центр', x.capital], ["Интернет-домен", x.domain], ["Телефонный код", x.phone]];
@@ -50,7 +60,7 @@ function detail(id) {
   <div class="detail-content"><h2 class="center" id="detail-title">${esc(x.name)}</h2><p class="muted center native-names">${names}</p>
   <figure class="detail-flag"><div class="detail-visual">${img(x, 'Флаг: ' + x.name)}</div></figure>
   <dl class="country-facts">${facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value || 'Нет данных')}</dd></div>`).join('')}
-  <div class="currency-fact"><dt>Валюта</dt><dd>${esc(x.currency)}</dd></div>
+  <div class="currency-fact"><dt>Валюта</dt><dd>${currencyRows(x.currency)}</dd></div>
   <div class="language-fact"><dt>${x.languageReference ? 'Язык для справки' : x.languages.length === 1 ? 'Язык' : 'Основные языки'}</dt><dd><ul class="language-list">${languages}</ul></dd></div></dl>
   ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}</div>`;
     dlg.setAttribute('aria-labelledby', 'detail-title');

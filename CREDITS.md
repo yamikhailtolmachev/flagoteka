@@ -9,4 +9,4 @@
 
 Местные названия и самоназвания языков: Unicode CLDR через Babel 2.18.0, ручные дополнения (см. THIRD-PARTY-NOTICES.md).
 
-Валюты: Unicode CLDR через Babel 2.18.0 (Unicode License V3), с ручными поправками на 15.12.2026; см. `THIRD-PARTY-NOTICES.md`.
+Валюты и их символы: Unicode CLDR через Babel 2.18.0 (Unicode License V3), с ручными поправками на 15.12.2026; см. `THIRD-PARTY-NOTICES.md`.

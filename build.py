@@ -11,7 +11,7 @@ def read_js(name, variable):
 def write_js(path, variable, data):
     path.write_text('const '+variable+' = '+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
 def download(url, max_bytes):
-    req=urllib.request.Request(url,headers={'User-Agent':'Styagolab educational build/1.4.16'})
+    req=urllib.request.Request(url,headers={'User-Agent':'Styagolab educational build/1.4.17'})
     with urllib.request.urlopen(req, timeout=90) as res:
         data=res.read(max_bytes+1)
     if len(data)>max_bytes: raise ValueError('File too large: '+url)
@@ -21,6 +21,10 @@ def build(output, archive=None):
     rows=read_js('countries.js','COUNTRY_DATA'); flags=read_js('flags.js','FLAG_IMAGES'); ids={r['id'] for r in rows}
     assert len(rows)==250 and len(ids)==250 and set(flags)==ids and sum(r['main'] for r in rows)==195
     assert all(isinstance(r.get('currency'),str) and r['currency'].strip() for r in rows), 'Missing currency data'
+    import re
+    symbols=read_js('countries.js','CURRENCY_SYMBOLS')
+    currency_codes={code for r in rows for code in re.findall(r'\(([A-Z]{3})\)',r['currency'])}
+    assert set(symbols)==currency_codes and all(isinstance(v,str) and v.strip() for v in symbols.values()), 'Missing currency symbols'
     raw=Path(archive).read_bytes() if archive else download(FLAG_URL,30*1024*1024)
     print("Flagpedia archive SHA-256:", hashlib.sha256(raw).hexdigest())
     with zipfile.ZipFile(io.BytesIO(raw)) as pack:
