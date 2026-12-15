@@ -1,4 +1,4 @@
-name: Publish Flagoteka
+name: Publish Styagolab
 on:
   push:
     branches: [main]
@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Build offline site with flags and outlines
+      - name: Build offline site with flags
         run: python3 build.py
       - uses: actions/upload-pages-artifact@v3
         with:
