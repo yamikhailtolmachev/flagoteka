@@ -15,7 +15,7 @@ function go(p) { openedSelect?.close(); learning = null; quiz = null; page = p; 
     home(); if (p === 'catalog')
     catalogPage(); if (p === 'learn')
     learnSetup(); if (p === 'quiz')
-    quizSetup(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+    quizSetup(); syncAppViewport(); document.getElementById('pageScroll').scrollTop = 0; window.scrollTo({ top: 0, behavior: 'auto' }); }
 function openCatalog(scope) { catalog = { scope, region: 'all', search: '' }; go('catalog'); }
 const button = (t, fn, cls = 'primary') => `<button class="${cls}" onclick="${fn}">${t}</button>`;
 const scopeOptions = (v = 'main') => [['main', '195 основных'], ['extra', '55 дополнительных'], ['all', 'Все 250']].map(([id, t]) => `<option value="${id}" ${v === id ? 'selected' : ''}>${t}</option>`).join('');
@@ -169,8 +169,12 @@ function enhanceSelects() {
             if (openedSelect) openedSelect.close();
             const rect = trigger.getBoundingClientRect();
             const viewport = window.visualViewport;
-            const top = viewport?.offsetTop || 0;
-            const bottom = top + (viewport?.height || window.innerHeight);
+            let top = viewport?.offsetTop || 0;
+            let bottom = top + (viewport?.height || window.innerHeight);
+            if (document.documentElement.classList.contains('app-viewport-fit')) {
+                const area = document.getElementById('pageScroll').getBoundingClientRect();
+                top = Math.max(top, area.top); bottom = Math.min(bottom, area.bottom);
+            }
             const below = bottom - rect.bottom - 12, above = rect.top - top - 12;
             const desired = Math.min(340, options.length * 44 + 12);
             const up = below < desired && above > below;
@@ -234,4 +238,34 @@ function updateSearchPlaceholder() {
 }
 compactSearch.addEventListener('change', updateSearchPlaceholder);
 window.addEventListener('resize', () => openedSelect?.close());
+// Use the actual visible viewport, including after reload, orientation change
+// and keyboard appearance. Keep the footer outside the scrollable region.
+let viewportFrame = 0;
+function syncAppViewport() {
+    const root = document.documentElement, body = document.body;
+    const vv = window.visualViewport;
+    const heights = [window.innerHeight, root.clientHeight, vv?.height].filter(h => Number.isFinite(h) && h > 0);
+    if (!heights.length) return;
+    const height = Math.floor(Math.min(...heights));
+    const value = `${height}px`;
+    if (body.style.getPropertyValue('--app-viewport-height') !== value) body.style.setProperty('--app-viewport-height', value);
+    const fixedHeight = document.querySelector('header').getBoundingClientRect().height
+        + document.querySelector('.footer').getBoundingClientRect().height;
+    // At extreme zoom or with almost no room left (e.g. a landscape keyboard),
+    // fall back to document scrolling rather than trapping content.
+    const fits = (!vv || Math.abs(vv.scale - 1) <= 0.01) && height - fixedHeight >= 120;
+    root.classList.toggle('app-viewport-fit', fits);
+    if (fits && (window.scrollX || window.scrollY)) window.scrollTo(0, 0);
+}
+function scheduleAppViewport() {
+    if (viewportFrame) return;
+    viewportFrame = requestAnimationFrame(() => { viewportFrame = 0; syncAppViewport(); });
+}
+for (const event of ['resize','orientationchange','pageshow','load']) window.addEventListener(event, scheduleAppViewport);
+document.addEventListener('visibilitychange', scheduleAppViewport);
+window.visualViewport?.addEventListener('resize', scheduleAppViewport);
+if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(scheduleAppViewport);
+    for (const element of [document.querySelector('header'), document.querySelector('.footer')]) observer.observe(element);
+}
 go('home');

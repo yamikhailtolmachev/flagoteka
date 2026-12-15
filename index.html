@@ -10,7 +10,7 @@
   <meta content="yes" name="apple-mobile-web-app-capable"/>
   <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
   <meta content="Изучай 250 флагов мира: каталог, карточки и тесты без сохранения результатов." name="description"/>
-  <meta content="1.4.10" name="app-version"/>
+  <meta content="1.4.12" name="app-version"/>
   <title>
    Стяголаб — все флаги мира
   </title>
@@ -23,8 +23,12 @@
      <span class="logo brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 27V5m0 1c7-5 12 5 20 0v15c-8 5-13-5-20 0"/></svg></span>
      Стяголаб
     </button>
+    <button class="install-btn header-install" id="installApp" type="button" aria-label="Установить приложение" title="Установить приложение">
+     <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v15m-6-6 6 6 6-6M5 21v5a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-5"/></svg>
+    </button>
    </div>
   </header>
+  <div id="pageScroll">
   <main class="wrap" id="main">
    <div hidden="" id="backRow">
     <button class="back-home" onclick="go('home')" type="button">
@@ -34,11 +38,9 @@
    <div id="app">
    </div>
   </main>
+  </div>
   <footer class="footer">
    <div class="wrap footer-content">
-    <button class="install-btn" id="installApp" type="button">
-     Установить приложение
-    </button>
     <p class="footer-license">
      <strong>
       Изображения флагов:
