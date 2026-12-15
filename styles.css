@@ -895,3 +895,39 @@ header .wrap {
 .brand .brand-mark { flex: 0 0 39px; background: var(--accent2); color: var(--accent); }
 .brand-mark svg { width: 24px; height: 24px; display: block; }
 @media(max-width:650px) { .brand .brand-mark { width: 34px; height: 34px; flex-basis: 34px; } .brand-mark svg { width: 21px; height: 21px; } }
+
+/* Country detail: independent scroll area, always-visible close button. */
+#detail {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(720px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+#detail[open] { display: flex; flex-direction: column; }
+body:has(#detail[open]) { overflow: hidden; }
+.detail-header {
+  display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 14px 22px 6px; background: white;
+}
+.detail-header .muted { font-size: 13px; min-width: 0; }
+.detail-header .close { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; }
+.detail-content { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 4px 22px 22px; }
+.detail-content h2 { overflow-wrap: anywhere; }
+.native-names { font-size: 15px; margin-top: 3px; overflow-wrap: anywhere; }
+.language-fact { grid-column: 1/-1; }
+.language-list { list-style: none; padding: 0; margin: 0; }
+.language-list li + li { margin-top: 5px; }
+.language-native { font-weight: 500; }
+.language-note { font-size: 12px; font-weight: 400; color: var(--muted); margin: 7px 0 0; }
+@media(max-width:480px) {
+  .detail-header { padding: 12px 14px 4px; }
+  .detail-content { padding: 4px 14px 16px; }
+  .detail-content h2 { font-size: clamp(21px, 6vw, 28px); line-height: 1.2; }
+  .detail-flag { margin: 14px auto; }
+  .country-facts { margin-top: 14px; }
+}
