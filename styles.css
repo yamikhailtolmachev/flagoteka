@@ -909,7 +909,7 @@ header { --header-icon-size: 39px; --header-glyph-size: 24px; }
 body:has(#detail[open]) { overflow: hidden; }
 .detail-header {
   display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 14px 22px 6px; background: white;
+  gap: 10px; padding: 14px 22px 6px; background: var(--white);
 }
 .detail-header .muted { font-size: 13px; min-width: 0; }
 .detail-header .close { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; }
@@ -1237,4 +1237,23 @@ header .header-theme:hover, header .header-install:hover { background: var(--hov
   .search-control::after { display: none; }
   .select-trigger .select-value.is-truncated { mask-image: none; -webkit-mask-image: none; text-overflow: ellipsis; }
   .select-option[aria-selected="true"] { background: Highlight; color: HighlightText; }
+}
+
+/* 1.4.15 — identical placeholder on all devices, with a fade like the lists. */
+.field .search-control input::placeholder { color: transparent; }
+.search-hint {
+  display: none; position: absolute; pointer-events: none;
+  top: 50%; transform: translateY(-50%); left: 14px; right: 14px;
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: clip;
+  color: var(--muted); line-height: 1.5; font: inherit;
+}
+.search-control input:placeholder-shown + .search-hint { display: block; }
+.search-control.is-truncated .search-hint {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 18px), transparent 100%);
+}
+.search-control:not(.has-text)::after { opacity: 0; }
+@media (forced-colors: active) {
+  .field .search-control input::placeholder { color: GrayText; }
+  .search-control input:placeholder-shown + .search-hint { display: none; }
 }

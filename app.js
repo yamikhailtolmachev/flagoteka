@@ -29,9 +29,10 @@ function home() {
 <button class="home-tile" data-page="quiz" onclick="go('quiz')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="20" height="24" rx="3"/><path d="m11 12 2 2 5-5m-7 13 2 2 5-5m3-6h1m-1 10h1"/></svg></span><span><h2>Тест</h2><p>Проверяй знания</p></span></button>
 </div>`;
 }
-function catalogPage() { app.innerHTML = `<div class="sectionhead" style="margin-top:0"><div><h2>Флаги</h2><p>Нажми на флаг, чтобы открыть карточку страны.</p></div></div><div class="filters"><div class="field search"><label for="search">Поиск</label><div class="search-control"><input id="search" type="text" placeholder="Страна, столица, язык, домен или код" value="${esc(catalog.search)}"><button id="clearSearch" class="search-clear" type="button" aria-label="Очистить поиск" title="Очистить поиск" hidden>×</button></div></div>${filterFields(catalog.scope, catalog.region)}</div><p id="count" class="note"></p><div id="grid" class="grid"></div>`; ['scope', 'region', 'search'].forEach(k => document.getElementById(k).addEventListener(k === 'search' ? 'input' : 'change', e => { catalog[k] = e.target.value; catalogGrid(); }));
+const SEARCH_HINT = 'Страна, столица, язык, домен или код';
+function catalogPage() { app.innerHTML = `<div class="sectionhead" style="margin-top:0"><div><h2>Флаги</h2><p>Нажми на флаг, чтобы открыть карточку страны.</p></div></div><div class="filters"><div class="field search"><label for="search">Поиск</label><div class="search-control"><input id="search" type="text" placeholder="${SEARCH_HINT}" value="${esc(catalog.search)}"><span class="search-hint" aria-hidden="true">${SEARCH_HINT}</span><button id="clearSearch" class="search-clear" type="button" aria-label="Очистить поиск" title="Очистить поиск" hidden>×</button></div></div>${filterFields(catalog.scope, catalog.region)}</div><p id="count" class="note"></p><div id="grid" class="grid"></div>`; ['scope', 'region', 'search'].forEach(k => document.getElementById(k).addEventListener(k === 'search' ? 'input' : 'change', e => { catalog[k] = e.target.value; catalogGrid(); }));
     const search = document.getElementById('search');
-    updateSearchPlaceholder();
+    updateSearchFade();
     if ('ResizeObserver' in window) { const observer = new ResizeObserver(updateSearchFade); observer.observe(search); selectObservers.push(observer); }
     document.getElementById('clearSearch').addEventListener('click', () => {
         search.value = ''; catalog.search = ''; catalogGrid(); search.focus();
@@ -257,12 +258,6 @@ function updateSearchFade() {
     const overflow = textMeasure && textMeasure.measureText(content).width > available + 1;
     input.parentElement.classList.toggle('is-truncated', Boolean(overflow));
 }
-const compactSearch = window.matchMedia('(max-width: 650px)');
-function updateSearchPlaceholder() {
-    const search = document.getElementById('search');
-    if (search) { search.placeholder = compactSearch.matches ? 'Страна, столица' : 'Страна, столица, язык, домен или код'; updateSearchFade(); }
-}
-compactSearch.addEventListener('change', updateSearchPlaceholder);
 window.addEventListener('resize', () => openedSelect?.close());
 // Use the actual visible viewport, including after reload, orientation change
 // and keyboard appearance. Keep the footer outside the scrollable region.
