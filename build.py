@@ -11,7 +11,7 @@ def read_js(name, variable):
 def write_js(path, variable, data):
     path.write_text('const '+variable+' = '+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
 def download(url, max_bytes):
-    req=urllib.request.Request(url,headers={'User-Agent':'Styagolab educational build/1.4.12'})
+    req=urllib.request.Request(url,headers={'User-Agent':'Styagolab educational build/1.4.13'})
     with urllib.request.urlopen(req, timeout=90) as res:
         data=res.read(max_bytes+1)
     if len(data)>max_bytes: raise ValueError('File too large: '+url)

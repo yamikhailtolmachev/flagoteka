@@ -11,7 +11,7 @@ const shuffle = a => { let b = [...a]; for (let i = b.length - 1; i > 0; i--) {
 } return b; };
 const percent = (a, b) => b ? Math.round(100 * a / b) : 0;
 let page = 'home', catalog = { scope: 'all', region: 'all', search: '' }, learning = null, quiz = null;
-function go(p) { openedSelect?.close(); learning = null; quiz = null; page = p; document.body.classList.toggle('home-page', p === 'home'); document.getElementById('backRow').hidden = p === 'home'; if (p === 'home')
+function go(p) { openedSelect?.close(); learning = null; quiz = null; page = p; document.body.classList.toggle('home-page', p === 'home'); document.querySelector('.footer').hidden = p !== 'home'; document.getElementById('backRow').hidden = p === 'home'; if (p === 'home')
     home(); if (p === 'catalog')
     catalogPage(); if (p === 'learn')
     learnSetup(); if (p === 'quiz')
