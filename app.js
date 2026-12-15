@@ -11,7 +11,7 @@ const shuffle = a => { let b = [...a]; for (let i = b.length - 1; i > 0; i--) {
 } return b; };
 const percent = (a, b) => b ? Math.round(100 * a / b) : 0;
 let page = 'home', catalog = { scope: 'all', region: 'all', search: '' }, learning = null, quiz = null;
-function go(p) { openedSelect?.close(); learning = null; quiz = null; page = p; document.body.classList.toggle('home-page', p === 'home'); document.querySelector('.footer').hidden = p !== 'home'; document.getElementById('backRow').hidden = p === 'home'; if (p === 'home')
+function go(p) { openedSelect?.close(); selectObservers.splice(0).forEach(o => o.disconnect()); learning = null; quiz = null; page = p; document.body.classList.toggle('home-page', p === 'home'); document.querySelector('.footer').hidden = p !== 'home'; document.getElementById('backRow').hidden = p === 'home'; if (p === 'home')
     home(); if (p === 'catalog')
     catalogPage(); if (p === 'learn')
     learnSetup(); if (p === 'quiz')
@@ -32,13 +32,14 @@ function home() {
 function catalogPage() { app.innerHTML = `<div class="sectionhead" style="margin-top:0"><div><h2>Флаги</h2><p>Нажми на флаг, чтобы открыть карточку страны.</p></div></div><div class="filters"><div class="field search"><label for="search">Поиск</label><div class="search-control"><input id="search" type="text" placeholder="Страна, столица, язык, домен или код" value="${esc(catalog.search)}"><button id="clearSearch" class="search-clear" type="button" aria-label="Очистить поиск" title="Очистить поиск" hidden>×</button></div></div>${filterFields(catalog.scope, catalog.region)}</div><p id="count" class="note"></p><div id="grid" class="grid"></div>`; ['scope', 'region', 'search'].forEach(k => document.getElementById(k).addEventListener(k === 'search' ? 'input' : 'change', e => { catalog[k] = e.target.value; catalogGrid(); }));
     const search = document.getElementById('search');
     updateSearchPlaceholder();
+    if ('ResizeObserver' in window) { const observer = new ResizeObserver(updateSearchFade); observer.observe(search); selectObservers.push(observer); }
     document.getElementById('clearSearch').addEventListener('click', () => {
         search.value = ''; catalog.search = ''; catalogGrid(); search.focus();
     });
     enhanceSelects();
     catalogGrid();
 }
-function catalogGrid() { document.getElementById('clearSearch').hidden = !catalog.search.length; let q = catalog.search.trim().toLocaleLowerCase('ru').replace(/ё/g, 'е'); let arr = pool(catalog.scope, catalog.region).filter(x => [x.name, x.en, x.id, x.capital, x.domain, x.phone, ...x.nativeNames, ...x.languages.flatMap(l => [l.ru, l.native])].some(t => t.toLocaleLowerCase('ru').replace(/ё/g, 'е').includes(q))); document.getElementById('count').textContent = `Найдено: ${arr.length}`; document.getElementById('grid').innerHTML = arr.length ? arr.map(x => `<button class="card" onclick="detail('${x.id}')"><span class="flagbox">${img(x, 'Флаг: ' + x.name)}</span><strong>${esc(x.name)}</strong><small>${esc(x.region)}</small></button>`).join('') : '<div class="empty" style="grid-column:1/-1">Ничего не найдено. Измени фильтры.</div>'; }
+function catalogGrid() { document.getElementById('clearSearch').hidden = !catalog.search.length; updateSearchFade(); let q = catalog.search.trim().toLocaleLowerCase('ru').replace(/ё/g, 'е'); let arr = pool(catalog.scope, catalog.region).filter(x => [x.name, x.en, x.id, x.capital, x.domain, x.phone, ...x.nativeNames, ...x.languages.flatMap(l => [l.ru, l.native])].some(t => t.toLocaleLowerCase('ru').replace(/ё/g, 'е').includes(q))); document.getElementById('count').textContent = `Найдено: ${arr.length}`; document.getElementById('grid').innerHTML = arr.length ? arr.map(x => `<button class="card" onclick="detail('${x.id}')"><span class="flagbox">${img(x, 'Флаг: ' + x.name)}</span><strong>${esc(x.name)}</strong><small>${esc(x.region)}</small></button>`).join('') : '<div class="empty" style="grid-column:1/-1">Ничего не найдено. Измени фильтры.</div>'; }
 function detail(id) {
     const x = byId[id];
     const facts = [["Материк / континент", x.continent], ["Часть света", x.worldPart], [x.main ? 'Столица' : 'Столица / административный центр', x.capital], ["Интернет-домен", x.domain], ["Телефонный код", x.phone]];
@@ -112,6 +113,7 @@ else if (quiz.selected !== null && e.key === 'Enter') {
 // The native select remains the source of truth for filtering and tests.
 // A themed, keyboard-accessible listbox provides the same UI on desktop and mobile.
 let openedSelect = null;
+const selectObservers = [];
 function enhanceSelects() {
     for (const select of app.querySelectorAll('select:not([data-enhanced])')) {
         const field = select.closest('.field');
@@ -126,6 +128,7 @@ function enhanceSelects() {
         trigger.setAttribute('aria-expanded', 'false');
         const value = document.createElement('span');
         value.id = `${select.id}-value`;
+        value.className = 'select-value';
         trigger.append(value);
         const list = document.createElement('div');
         list.className = 'select-list';
@@ -149,8 +152,13 @@ function enhanceSelects() {
             return item;
         });
         let active = 0, typed = '', typedAt = 0;
+        function updateValueFade() {
+            value.classList.toggle('is-truncated', value.scrollWidth > value.clientWidth + 1);
+        }
         function sync() {
             value.textContent = select.options[select.selectedIndex]?.textContent || '';
+            trigger.title = value.textContent;
+            updateValueFade();
             options.forEach((option, i) => option.setAttribute('aria-selected', String(i === select.selectedIndex)));
         }
         function focusOption(i) {
@@ -223,6 +231,12 @@ function enhanceSelects() {
         select.hidden = true;
         select.dataset.enhanced = 'true';
         sync();
+        if ('ResizeObserver' in window) {
+            const observer = new ResizeObserver(updateValueFade);
+            observer.observe(value);
+            // Disconnect when a section is replaced (see go()).
+            selectObservers.push(observer);
+        }
     }
 }
 document.addEventListener('pointerdown', e => {
@@ -231,10 +245,22 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('focusin', e => {
     if (openedSelect && !openedSelect.control.contains(e.target)) openedSelect.close();
 });
+const textMeasure = document.createElement('canvas').getContext('2d');
+function updateSearchFade() {
+    const input = document.getElementById('search');
+    if (!input) return;
+    input.parentElement.classList.toggle('has-text', Boolean(input.value));
+    const style = getComputedStyle(input);
+    if (textMeasure) textMeasure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const available = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const content = input.value || input.placeholder;
+    const overflow = textMeasure && textMeasure.measureText(content).width > available + 1;
+    input.parentElement.classList.toggle('is-truncated', Boolean(overflow));
+}
 const compactSearch = window.matchMedia('(max-width: 650px)');
 function updateSearchPlaceholder() {
     const search = document.getElementById('search');
-    if (search) search.placeholder = compactSearch.matches ? 'Страна, столица...' : 'Страна, столица, язык, домен или код';
+    if (search) { search.placeholder = compactSearch.matches ? 'Страна, столица' : 'Страна, столица, язык, домен или код'; updateSearchFade(); }
 }
 compactSearch.addEventListener('change', updateSearchPlaceholder);
 window.addEventListener('resize', () => openedSelect?.close());

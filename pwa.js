@@ -1,3 +1,20 @@
+// Appearance is the only preference stored; no learning history is recorded.
+(() => {
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  function apply(dark, save = false) {
+    root.dataset.theme = dark ? 'dark' : 'light';
+    toggle.setAttribute('aria-pressed', String(dark));
+    toggle.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+    toggle.setAttribute('aria-label', toggle.title);
+    meta.content = dark ? '#123b29' : '#17633e';
+    if (save) { try { localStorage.setItem('styagolab-theme', dark ? 'dark' : 'light'); } catch (_) {} }
+  }
+  apply(root.dataset.theme === 'dark');
+  toggle.addEventListener('click', () => apply(root.dataset.theme !== 'dark', true));
+  window.addEventListener('storage', e => { if (e.key === 'styagolab-theme') apply(e.newValue === 'dark'); });
+})();
 (() => {
   const install = document.getElementById('installApp');
   const guide = document.getElementById('installGuide');

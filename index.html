@@ -10,10 +10,17 @@
   <meta content="yes" name="apple-mobile-web-app-capable"/>
   <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
   <meta content="Изучай 250 флагов мира: каталог, карточки и тесты без сохранения результатов." name="description"/>
-  <meta content="1.4.13" name="app-version"/>
+  <meta content="1.4.14" name="app-version"/>
   <title>
    Стяголаб — все флаги мира
   </title>
+  <script>
+   // Apply the saved appearance before the first paint, without storing learning data.
+   try { if (localStorage.getItem('styagolab-theme') === 'dark') {
+     document.documentElement.dataset.theme = 'dark';
+     document.querySelector('meta[name="theme-color"]').content = '#123b29';
+   } } catch (_) {}
+  </script>
   <link href="./styles.css" rel="stylesheet"/>
  </head>
  <body>
@@ -23,9 +30,15 @@
      <span class="logo brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 27V5m0 1c7-5 12 5 20 0v15c-8 5-13-5-20 0"/></svg></span>
      Стяголаб
     </button>
+    <div class="header-actions">
+    <button class="header-theme" id="themeToggle" type="button" aria-label="Включить тёмную тему" title="Включить тёмную тему" aria-pressed="false">
+     <svg class="theme-moon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 19A12 12 0 0 1 13 5a12 12 0 1 0 14 14Z"/></svg>
+     <svg class="theme-sun" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="16" r="6"/><path d="M16 3v3m0 20v3M3 16h3m20 0h3M7 7l2 2m14 14 2 2M7 25l2-2M23 9l2-2"/></svg>
+    </button>
     <button class="install-btn header-install" id="installApp" type="button" aria-label="Установить приложение" title="Установить приложение">
      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v15m-6-6 6 6 6-6M5 21v5a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-5"/></svg>
     </button>
+    </div>
    </div>
   </header>
   <div id="pageScroll">
