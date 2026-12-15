@@ -1,5 +1,5 @@
 // Bump VERSION on each release that changes the HTML, icons or manifest.
-const VERSION = '1.4.15';
+const VERSION = '1.4.16';
 const PREFIX = 'flagoteka:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const URLS = ['index.html', 'styles.css', 'app.js', 'pwa.js', 'countries.js', 'flags.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'CountryInfo-LICENSE.txt', 'Unicode-LICENSE.txt', 'Babel-LICENSE.txt', 'Pycountry-LICENSE.txt', 'Pycountry-COPYRIGHT.txt', 'ISO-CODES-NOTICE.txt', 'Apache-2.0.txt', 'THIRD-PARTY-NOTICES.md', 'CREDITS.md', 'README.md'].map(path => new URL(path, self.registration.scope).href);

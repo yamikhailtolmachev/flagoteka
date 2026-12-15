@@ -1257,3 +1257,11 @@ header .header-theme:hover, header .header-install:hover { background: var(--hov
   .field .search-control input::placeholder { color: GrayText; }
   .search-control input:placeholder-shown + .search-hint { display: none; }
 }
+
+/* 1.4.16 — currency uses a full row; flag image boxes preserve the complete SVG. */
+.currency-fact { grid-column: 1/-1; }
+.flagbox, .flagbig { grid-template-columns: minmax(0,1fr); min-width: 0; }
+.flagbox img, .flagbig img, .detail-visual img, .reviewitem img {
+  display: block; min-width: 0; min-height: 0; max-width: 100%;
+  object-fit: contain; object-position: center;
+}

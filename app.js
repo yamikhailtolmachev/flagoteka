@@ -18,7 +18,7 @@ function go(p) { openedSelect?.close(); selectObservers.splice(0).forEach(o => o
     quizSetup(); syncAppViewport(); document.getElementById('pageScroll').scrollTop = 0; window.scrollTo({ top: 0, behavior: 'auto' }); }
 function openCatalog(scope) { catalog = { scope, region: 'all', search: '' }; go('catalog'); }
 const button = (t, fn, cls = 'primary') => `<button class="${cls}" onclick="${fn}">${t}</button>`;
-const scopeOptions = (v = 'main') => [['main', '195 основных'], ['extra', '55 дополнительных'], ['all', 'Все 250']].map(([id, t]) => `<option value="${id}" ${v === id ? 'selected' : ''}>${t}</option>`).join('');
+const scopeOptions = (v = 'main') => [['all', 'Все'], ['main', 'Основные'], ['extra', 'Дополнительные']].map(([id, t]) => `<option value="${id}" ${v === id ? 'selected' : ''}>${t}</option>`).join('');
 const regionOptions = (v = 'all') => [['all', 'Все регионы'], ...regions.map(r => [r, r])].map(([id, t]) => `<option value="${id}" ${v === id ? 'selected' : ''}>${t}</option>`).join('');
 function pool(scope, region) { return sorted.filter(x => (scope === 'all' || (scope === 'main' ? x.main : !x.main)) && (region === 'all' || x.region === region)); }
 function filterFields(scope = 'main', region = 'all') { return `<div class="field"><label for="scope">Набор флагов</label><select id="scope">${scopeOptions(scope)}</select></div><div class="field"><label for="region">Регион</label><select id="region">${regionOptions(region)}</select></div>`; }
@@ -50,6 +50,7 @@ function detail(id) {
   <div class="detail-content"><h2 class="center" id="detail-title">${esc(x.name)}</h2><p class="muted center native-names">${names}</p>
   <figure class="detail-flag"><div class="detail-visual">${img(x, 'Флаг: ' + x.name)}</div></figure>
   <dl class="country-facts">${facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value || 'Нет данных')}</dd></div>`).join('')}
+  <div class="currency-fact"><dt>Валюта</dt><dd>${esc(x.currency)}</dd></div>
   <div class="language-fact"><dt>${x.languageReference ? 'Язык для справки' : x.languages.length === 1 ? 'Язык' : 'Основные языки'}</dt><dd><ul class="language-list">${languages}</ul></dd></div></dl>
   ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}</div>`;
     dlg.setAttribute('aria-labelledby', 'detail-title');
