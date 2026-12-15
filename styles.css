@@ -958,3 +958,56 @@ body:has(#detail[open]) { overflow: hidden; }
 @media (forced-colors: active) {
   .field select { appearance: auto; background-image: none; padding-inline-end: 13px; }
 }
+
+
+/* Green-and-white selection menus, shared by all sections. */
+.styled-select { position: relative; width: 100%; min-width: 0; }
+.select-trigger {
+  display: flex; align-items: center; text-align: left;
+  width: 100%; min-height: 48px; padding: 11px 42px 11px 13px;
+  border: 1px solid #d1e3d6; border-radius: 10px;
+  color: var(--ink); background: white;
+  position: relative;
+}
+.select-trigger span { min-width: 0; overflow-wrap: anywhere; }
+.select-trigger::after {
+  content: ''; position: absolute; top: 50%; right: 17px;
+  width: 9px; height: 9px; border: solid var(--ink); border-width: 0 1.7px 1.7px 0;
+  transform: translateY(-70%) rotate(45deg); transition: transform .15s;
+}
+.is-open .select-trigger { border-color: #68aa7e; }
+.is-open .select-trigger::after { transform: translateY(-20%) rotate(225deg); }
+.select-list {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0;
+  padding: 5px; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid #c6dfcd; border-radius: 12px;
+  background: white; box-shadow: 0 10px 28px #16452b24;
+  scrollbar-color: #a6cbb1 #f3faf5;
+}
+.opens-up .select-list { top: auto; bottom: calc(100% + 6px); }
+.select-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 42px; padding: 8px 10px; border-radius: 8px;
+  color: var(--ink); cursor: pointer; overflow-wrap: anywhere;
+}
+.select-option[aria-selected="true"] { color: var(--accent); background: var(--accent2); font-weight: 700; }
+.select-option[aria-selected="true"]::after { content: '✓'; flex: none; }
+.select-option:hover, .select-option:focus { background: #edf7ef; }
+.select-option:focus { outline: 2px solid #74b88a; outline-offset: -2px; }
+.select-option[aria-selected="true"]:focus { background: var(--accent2); }
+@media (forced-colors: active) {
+  .select-trigger, .select-list { border: 1px solid ButtonText; }
+  .select-option[aria-selected="true"] { background: Highlight; color: HighlightText; }
+}
+
+/* Remove the browser's blue touch flash without disabling keyboard focus. */
+button, .select-option { -webkit-tap-highlight-color: transparent; }
+.card { touch-action: manipulation; }
+@media (hover: none) {
+  .card:hover { transform: none; border-color: var(--line); }
+  .home-tile:hover { transform: none; }
+}
+/* Keep full labels readable on especially narrow phones. */
+@media (max-width: 360px) {
+  .filters > .field { flex: 1 1 100%; min-width: 0; }
+}

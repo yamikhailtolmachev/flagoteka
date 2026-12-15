@@ -11,7 +11,7 @@ const shuffle = a => { let b = [...a]; for (let i = b.length - 1; i > 0; i--) {
 } return b; };
 const percent = (a, b) => b ? Math.round(100 * a / b) : 0;
 let page = 'home', catalog = { scope: 'all', region: 'all', search: '' }, learning = null, quiz = null;
-function go(p) { learning = null; quiz = null; page = p; document.getElementById('backRow').hidden = p === 'home'; if (p === 'home')
+function go(p) { openedSelect?.close(); learning = null; quiz = null; page = p; document.getElementById('backRow').hidden = p === 'home'; if (p === 'home')
     home(); if (p === 'catalog')
     catalogPage(); if (p === 'learn')
     learnSetup(); if (p === 'quiz')
@@ -24,16 +24,18 @@ function pool(scope, region) { return sorted.filter(x => (scope === 'all' || (sc
 function filterFields(scope = 'main', region = 'all') { return `<div class="field"><label for="scope">Набор флагов</label><select id="scope">${scopeOptions(scope)}</select></div><div class="field"><label for="region">Регион</label><select id="region">${regionOptions(region)}</select></div>`; }
 function home() {
     app.innerHTML = `<div class="home-menu" aria-label="Разделы Стяголаба">
-<button class="home-tile" data-page="catalog" onclick="openCatalog('all')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 27V5m0 1c7-5 12 5 20 0v15c-8 5-13-5-20 0"/></svg></span><span><h2>Флаги</h2><p>250 флагов стран и территорий</p></span></button>
+<button class="home-tile" data-page="catalog" onclick="openCatalog('all')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 27V5m0 1c7-5 12 5 20 0v15c-8 5-13-5-20 0"/></svg></span><span><h2>Флаги</h2><p>250 флагов</p></span></button>
 <button class="home-tile" data-page="learn" onclick="go('learn')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="8" width="18" height="18" rx="2"/><path d="M10 4h15a2 2 0 0 1 2 2v15M11 15h6m-6 5h6"/></svg></span><span><h2>Карточки</h2><p>Запоминай флаги</p></span></button>
 <button class="home-tile" data-page="quiz" onclick="go('quiz')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="20" height="24" rx="3"/><path d="m11 12 2 2 5-5m-7 13 2 2 5-5m3-6h1m-1 10h1"/></svg></span><span><h2>Тест</h2><p>Проверяй знания</p></span></button>
 </div>`;
 }
 function catalogPage() { app.innerHTML = `<div class="sectionhead" style="margin-top:0"><div><h2>Флаги</h2><p>Нажми на флаг, чтобы открыть карточку страны.</p></div></div><div class="filters"><div class="field search"><label for="search">Поиск</label><div class="search-control"><input id="search" type="text" placeholder="Страна, столица, язык, домен или код" value="${esc(catalog.search)}"><button id="clearSearch" class="search-clear" type="button" aria-label="Очистить поиск" title="Очистить поиск" hidden>×</button></div></div>${filterFields(catalog.scope, catalog.region)}</div><p id="count" class="note"></p><div id="grid" class="grid"></div>`; ['scope', 'region', 'search'].forEach(k => document.getElementById(k).addEventListener(k === 'search' ? 'input' : 'change', e => { catalog[k] = e.target.value; catalogGrid(); }));
     const search = document.getElementById('search');
+    updateSearchPlaceholder();
     document.getElementById('clearSearch').addEventListener('click', () => {
         search.value = ''; catalog.search = ''; catalogGrid(); search.focus();
     });
+    enhanceSelects();
     catalogGrid();
 }
 function catalogGrid() { document.getElementById('clearSearch').hidden = !catalog.search.length; let q = catalog.search.trim().toLocaleLowerCase('ru').replace(/ё/g, 'е'); let arr = pool(catalog.scope, catalog.region).filter(x => [x.name, x.en, x.id, x.capital, x.domain, x.phone, ...x.nativeNames, ...x.languages.flatMap(l => [l.ru, l.native])].some(t => t.toLocaleLowerCase('ru').replace(/ё/g, 'е').includes(q))); document.getElementById('count').textContent = `Найдено: ${arr.length}`; document.getElementById('grid').innerHTML = arr.length ? arr.map(x => `<button class="card" onclick="detail('${x.id}')"><span class="flagbox">${img(x, 'Флаг: ' + x.name)}</span><strong>${esc(x.name)}</strong><small>${esc(x.region)}</small></button>`).join('') : '<div class="empty" style="grid-column:1/-1">Ничего не найдено. Измени фильтры.</div>'; }
@@ -53,10 +55,10 @@ function detail(id) {
     dlg.querySelector('.detail-content').scrollTop = 0;
     dlg.querySelector('.close').focus({preventScroll:true});
 }
-function learnSetup() { app.innerHTML = `<div class="panel"><span class="icon">▱</span><h2>Карточки для запоминания</h2><p class="note">Сначала посмотри на флаг, затем открой ответ и переходи к следующей карточке.</p><div class="filters">${filterFields()}</div><p id="setupcount" class="note"></p>${button('Начать карточки', 'startLearn()')}<p class="note">Карточки перемешиваются при каждом запуске. Отметки об изучении не ведутся.</p></div>`; bindSetup(); }
-function bindSetup() { let update = () => { let n = pool(document.getElementById('scope').value, document.getElementById('region').value).length; document.getElementById('setupcount').textContent = `Доступно флагов: ${n}`; }; ['scope', 'region'].forEach(id => document.getElementById(id).onchange = update); update(); }
+function learnSetup() { app.innerHTML = `<div class="panel"><span class="icon">▱</span><h2>Карточки для запоминания</h2><p class="note">Сначала посмотри на флаг, затем открой ответ и переходи к следующей карточке.</p><div class="filters">${filterFields()}</div><p id="setupcount" class="note"></p>${button('Начать карточки', 'startLearn()')}</div>`; bindSetup(); }
+function bindSetup() { let update = () => { let n = pool(document.getElementById('scope').value, document.getElementById('region').value).length; document.getElementById('setupcount').textContent = `Доступно флагов: ${n}`; }; ['scope', 'region'].forEach(id => document.getElementById(id).onchange = update); enhanceSelects(); update(); }
 function chosen() { return pool(document.getElementById('scope').value, document.getElementById('region').value); }
-function startLearn() { let a = shuffle(chosen()); if (!a.length) {
+function startLearn() { openedSelect?.close(); let a = shuffle(chosen()); if (!a.length) {
     document.getElementById('setupcount').textContent = 'Нет флагов в этом наборе. Измени фильтры.';
     return;
 } learning = { a, i: 0, shown: false }; learnCard(); }
@@ -70,7 +72,7 @@ function nextLearn() { if (!learning || !learning.shown)
 function quizSetup() { app.innerHTML = `<div class="panel"><span class="icon">✓</span><h2>Угадай флаг</h2><p class="note">Выбирай правильную страну из вариантов. После ответа увидишь подсказку.</p><div class="filters">${filterFields()}<div class="field"><label for="length">Длина теста</label><select id="length"><option value="10">10 вопросов</option><option value="20">20 вопросов</option><option value="50">50 вопросов</option><option value="all">Весь набор</option></select></div></div><p id="setupcount" class="note"></p>${button('Начать тест', 'startQuiz()')}<p class="note">Результат не сохраняется после выхода из теста. На компьютере можно выбирать ответы клавишами 1–4, затем Enter.</p></div>`; bindSetup(); }
 const dupGroups = ['NO BV SJ', 'FR BL MF GP RE YT', 'AU HM', 'US UM', 'NL BQ'];
 function sameFlag(a, b) { return a.image === b.image || dupGroups.some(g => { let x = g.split(' '); return x.includes(a.id) && x.includes(b.id); }); }
-function startQuiz() { let base = chosen(); if (!base.length) {
+function startQuiz() { openedSelect?.close(); let base = chosen(); if (!base.length) {
     document.getElementById('setupcount').textContent = 'Нет флагов в этом наборе. Измени фильтры.';
     return;
 } let n = document.getElementById('length').value; let scope = document.getElementById('scope').value; let a = shuffle(base).slice(0, n === 'all' ? base.length : +n); quiz = { a, i: 0, score: 0, errors: [], selected: null, options: [], scope }; prepareQuestion(); }
@@ -107,4 +109,129 @@ else if (quiz.selected !== null && e.key === 'Enter') {
     e.preventDefault();
     nextQuestion();
 } });
+// The native select remains the source of truth for filtering and tests.
+// A themed, keyboard-accessible listbox provides the same UI on desktop and mobile.
+let openedSelect = null;
+function enhanceSelects() {
+    for (const select of app.querySelectorAll('select:not([data-enhanced])')) {
+        const field = select.closest('.field');
+        const label = field.querySelector('label');
+        const control = document.createElement('div');
+        control.className = 'styled-select';
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'select-trigger';
+        trigger.id = `${select.id}-trigger`;
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        const value = document.createElement('span');
+        value.id = `${select.id}-value`;
+        trigger.append(value);
+        const list = document.createElement('div');
+        list.className = 'select-list';
+        list.id = `${select.id}-list`;
+        list.setAttribute('role', 'listbox');
+        list.hidden = true;
+        label.id = `${select.id}-label`;
+        label.htmlFor = trigger.id;
+        trigger.setAttribute('aria-labelledby', `${label.id} ${value.id}`);
+        trigger.setAttribute('aria-controls', list.id);
+        list.setAttribute('aria-labelledby', label.id);
+        const options = Array.from(select.options, (option, i) => {
+            const item = document.createElement('div');
+            item.className = 'select-option';
+            item.id = `${list.id}-${i}`;
+            item.setAttribute('role', 'option');
+            item.tabIndex = -1;
+            item.textContent = option.textContent;
+            list.append(item);
+            item.addEventListener('click', () => choose(i));
+            return item;
+        });
+        let active = 0, typed = '', typedAt = 0;
+        function sync() {
+            value.textContent = select.options[select.selectedIndex]?.textContent || '';
+            options.forEach((option, i) => option.setAttribute('aria-selected', String(i === select.selectedIndex)));
+        }
+        function focusOption(i) {
+            active = Math.max(0, Math.min(i, options.length - 1));
+            options[active].focus({preventScroll: true});
+            options[active].scrollIntoView({block: 'nearest'});
+        }
+        function close(restore = false) {
+            list.hidden = true;
+            trigger.setAttribute('aria-expanded', 'false');
+            control.classList.remove('is-open', 'opens-up');
+            if (openedSelect?.control === control) openedSelect = null;
+            if (restore) trigger.focus({preventScroll: true});
+        }
+        function open() {
+            if (openedSelect) openedSelect.close();
+            const rect = trigger.getBoundingClientRect();
+            const viewport = window.visualViewport;
+            const top = viewport?.offsetTop || 0;
+            const bottom = top + (viewport?.height || window.innerHeight);
+            const below = bottom - rect.bottom - 12, above = rect.top - top - 12;
+            const desired = Math.min(340, options.length * 44 + 12);
+            const up = below < desired && above > below;
+            control.classList.toggle('opens-up', up);
+            list.style.maxHeight = `${Math.max(80, Math.min(340, up ? above : below))}px`;
+            list.hidden = false;
+            trigger.setAttribute('aria-expanded', 'true');
+            control.classList.add('is-open');
+            openedSelect = {control, close};
+            typed = '';
+            focusOption(select.selectedIndex);
+        }
+        function choose(i) {
+            const changed = select.selectedIndex !== i;
+            select.selectedIndex = i;
+            sync();
+            close(true);
+            if (changed) select.dispatchEvent(new Event('change', {bubbles:true}));
+        }
+        trigger.addEventListener('click', () => list.hidden ? open() : close(true));
+        trigger.addEventListener('keydown', e => {
+            if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+                e.preventDefault(); open();
+                if (e.key === 'Home') focusOption(0);
+                if (e.key === 'End') focusOption(options.length - 1);
+            }
+        });
+        list.addEventListener('keydown', e => {
+            if (e.key === 'Tab') { close(true); return; }
+            if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+            if (['Enter', ' '].includes(e.key)) { e.preventDefault(); choose(active); return; }
+            const targets = {ArrowDown: active + 1, ArrowUp: active - 1, Home: 0, End: options.length - 1};
+            if (e.key in targets) { e.preventDefault(); focusOption(targets[e.key]); return; }
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                const now = Date.now();
+                typed = (now - typedAt < 700 ? typed : '') + e.key.toLocaleLowerCase('ru');
+                typedAt = now;
+                const match = options.findIndex(option => option.textContent.toLocaleLowerCase('ru').startsWith(typed));
+                if (match >= 0) focusOption(match);
+            }
+        });
+        select.addEventListener('change', sync);
+        control.append(trigger, list);
+        select.after(control);
+        select.hidden = true;
+        select.dataset.enhanced = 'true';
+        sync();
+    }
+}
+document.addEventListener('pointerdown', e => {
+    if (openedSelect && !openedSelect.control.contains(e.target)) openedSelect.close();
+});
+document.addEventListener('focusin', e => {
+    if (openedSelect && !openedSelect.control.contains(e.target)) openedSelect.close();
+});
+const compactSearch = window.matchMedia('(max-width: 650px)');
+function updateSearchPlaceholder() {
+    const search = document.getElementById('search');
+    if (search) search.placeholder = compactSearch.matches ? 'Страна, столица...' : 'Страна, столица, язык, домен или код';
+}
+compactSearch.addEventListener('change', updateSearchPlaceholder);
+window.addEventListener('resize', () => openedSelect?.close());
 go('home');
